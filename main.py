@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from csv_insights.loader import load_csv
+from csv_insights.analyser import analyze_data
 
 def parse_arguments() -> argparse.Namespace:
     #Read command-line arguments supplied by the user.
@@ -43,6 +44,16 @@ def main() -> None:
 
         print("\nFirst three numerical rows:")
         print(data[:3])
+
+        statistics = analyze_data(numeric_columns, data)
+
+        print("\nDescriptive statistics:")
+
+        for column_name, column_statistics in statistics.items():
+            print(f"\n{column_name}")
+
+            for statistic_name, value in column_statistics.items():
+                print(f"  {statistic_name}: {value}")
 
     except (FileNotFoundError, ValueError) as error:
         print(f"Error: {error}")
