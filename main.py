@@ -3,6 +3,7 @@ from pathlib import Path
 
 from csv_insights.loader import load_csv
 from csv_insights.analyser import analyze_data
+from csv_insights.reporter import create_report, print_report, save_report
 
 def parse_arguments() -> argparse.Namespace:
     #Read command-line arguments supplied by the user.
@@ -34,28 +35,23 @@ def main() -> None:
     try:
         numeric_columns, data, row_count = load_csv(args.input)
 
-        print("Input file:", args.input)
-        print("Output file:", args.output)
+        statistics = analyze_data(
+            column_names=numeric_columns,
+            data=data,
+        )
 
-        print("\nDataset loaded successfully")
-        print("Total rows:", row_count)
-        print("Numerical columns:", numeric_columns)
-        print("Data shape:", data.shape)
+        report = create_report(
+            input_file=args.input,
+            row_count=row_count,
+            statistics=statistics,
+        )
 
-        print("\nFirst three numerical rows:")
-        print(data[:3])
+        print_report(report)
+        save_report(report, args.output)
 
-        statistics = analyze_data(numeric_columns, data)
+        print(f"\nJSON report saved to: {args.output}")
 
-        print("\nDescriptive statistics:")
-
-        for column_name, column_statistics in statistics.items():
-            print(f"\n{column_name}")
-
-            for statistic_name, value in column_statistics.items():
-                print(f"  {statistic_name}: {value}")
-
-    except (FileNotFoundError, ValueError) as error:
+    except (FileNotFoundError, ValueError, OSError) as error:
         print(f"Error: {error}")
 
 
