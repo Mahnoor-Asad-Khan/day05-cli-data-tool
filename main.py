@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from csv_insights.loader import load_csv
 
 def parse_arguments() -> argparse.Namespace:
     #Read command-line arguments supplied by the user.
@@ -29,8 +30,22 @@ def parse_arguments() -> argparse.Namespace:
 def main() -> None:
     args = parse_arguments()
 
-    print("Input file:", args.input)
-    print("Output file:", args.output)
+    try:
+        numeric_columns, data, row_count = load_csv(args.input)
+
+        print("Input file:", args.input)
+        print("Output file:", args.output)
+
+        print("\nDataset loaded successfully")
+        print("Total rows:", row_count)
+        print("Numerical columns:", numeric_columns)
+        print("Data shape:", data.shape)
+
+        print("\nFirst three numerical rows:")
+        print(data[:3])
+
+    except (FileNotFoundError, ValueError) as error:
+        print(f"Error: {error}")
 
 
 if __name__ == "__main__":
